@@ -38,6 +38,17 @@ FORECAST = (
 LIMIT = 300
 
 
+def count_sentences(text):
+    """Count sentences by sentence-ending '. ' boundaries.
+
+    A plain '.' count would also count the decimal points in prices
+    like $64.45, so split on period-plus-space instead: each chunk
+    is one sentence, and the final chunk keeps its trailing period.
+    """
+    parts = [p.strip() for p in text.split(". ") if p.strip()]
+    return len(parts)
+
+
 def validate(text):
     """Check the call against the gate: 1-300 chars, not blank."""
     if not text.strip():
@@ -50,8 +61,11 @@ def validate(text):
         )
     if "$" not in text or not any(c.isdigit() for c in text):
         raise ValueError("call must name a specific dollar price")
-    if text.count(".") < 2:
-        raise ValueError("call must be one or two sentences")
+    sentences = count_sentences(text)
+    if sentences < 1 or sentences > 2:
+        raise ValueError(
+            "call must be one or two sentences, found %d" % sentences
+        )
     text.encode("utf-8")
     return text
 
